@@ -1,0 +1,82 @@
+#!/usr/bin/env python3
+"""Validate master class modules. Usage: check_modules.py [repo_root]. Exit 1 on any error."""
+import re, sys
+from pathlib import Path
+
+FOLDER = re.compile(r"^\d{2}-[a-z0-9]+(-[a-z0-9]+)*$")
+STAMP = re.compile(r"Verified against Claude Code \d+\.\d+\.\d+ on \d{4}-\d{2}-\d{2}")
+HEADING = re.compile(r"^#{2,3}\s+(.+?)\s*$")
+SEE = re.compile(r"<!--\s*see:\s*(.+?)\s*-->")
+FENCE = re.compile(r"^\s*(```|~~~)")
+FIELDS = ["Goal:", "Setup:", "Do:", "Done when:", "Stretch:", "If stuck:"]
+REQUIRED = ["README.md", "exercises.md", "slides.md"]
+
+def lines_with_fence_flag(text):
+    """Yield (line, inside_fence); fence delimiter lines count as inside."""
+    inside = False
+    for line in text.splitlines():
+        if FENCE.match(line):
+            inside = not inside
+            yield line, True
+        else:
+            yield line, inside
+
+def headings_of(text):
+    return {m.group(1) for line, fenced in lines_with_fence_flag(text)
+            if not fenced and (m := HEADING.match(line))}
+
+def slides_of(text):
+    parts, cur = [], []
+    for line, fenced in lines_with_fence_flag(text):
+        if not fenced and line.rstrip() == "---":
+            parts.append("\n".join(cur))
+            cur = []
+        else:
+            cur.append(line)
+    parts.append("\n".join(cur))
+    if text.startswith("---"):  # parts[0] is empty, parts[1] is the front matter
+        parts = parts[2:]
+    return [p for p in parts if p.strip()]
+
+def check_module(m):
+    errs, name = [], m.name
+    if not FOLDER.match(name):
+        errs.append(f"{name}: bad folder name (want NN-kebab-slug)")
+    missing = [f for f in REQUIRED if not (m / f).is_file()]
+    errs += [f"{name}: missing {f}" for f in missing]
+    if missing:
+        return errs
+    readme = (m / "README.md").read_text()
+    if not STAMP.search(readme):
+        errs.append(f"{name}: README.md has no version stamp 'Verified against Claude Code x.y.z on YYYY-MM-DD'")
+    headings = headings_of(readme)
+    for i, s in enumerate(slides_of((m / "slides.md").read_text()), 1):
+        if "_class: title" in s:
+            continue
+        see = SEE.search(s)
+        if not see:
+            errs.append(f"{name}: slide {i} has no '<!-- see: <README heading> -->' note")
+        elif see.group(1) not in headings:
+            errs.append(f"{name}: slide {i} points to missing README heading '{see.group(1)}'")
+    ex = (m / "exercises.md").read_text()
+    for block in re.split(r"^(?=### Exercise)", ex, flags=re.M):
+        if not block.startswith("### Exercise"):
+            continue
+        title = block.splitlines()[0]
+        for f in FIELDS:
+            if not re.search(rf"^\**{re.escape(f)}", block, re.M):
+                errs.append(f"{name}: '{title}' missing field {f}")
+    return errs
+
+def check(root):
+    modules = Path(root) / "modules"
+    if not modules.is_dir():
+        return []
+    return [e for m in sorted(p for p in modules.iterdir() if p.is_dir()) for e in check_module(m)]
+
+if __name__ == "__main__":
+    errors = check(Path(sys.argv[1] if len(sys.argv) > 1 else "."))
+    for e in errors:
+        print("FAIL", e)
+    print("OK" if not errors else f"{len(errors)} error(s)")
+    sys.exit(1 if errors else 0)
