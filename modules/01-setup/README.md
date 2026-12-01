@@ -204,21 +204,22 @@ About 8 to 10 minutes, on any repo with tests. Use a branch, and start with noth
    Expected: a version number followed by `(Claude Code)`, then a diagnostics report. No session
    starts.
 
-2. Start a session from the repo root.
+2. Start a session from the repo root, in Manual mode.
 
    ```bash
    cd path/to/demo-repo
-   claude
+   claude --permission-mode default
    ```
 
    Expected: if this folder hasn't been trusted yet, the workspace trust dialog appears. Point out
-   the list of project settings it would turn on, then accept.
+   the list of project settings it would turn on, then accept. Explain the flag: without it, v2.1.283+
+   on an eligible model starts in auto.
 
-3. Point at the mode indicator. Press Shift+Tab until it shows Manual, saying each mode name out
-   loud as it passes.
+3. Point at the mode indicator: it shows Manual. Press Shift+Tab to cycle through the modes, saying
+   each mode name out loud as it passes, until it shows Manual again.
 
-   Expected: the indicator moves through the modes. If the session started in auto, say why
-   (v2.1.283+ on an eligible model).
+   Expected: the indicator moves `default` → `acceptEdits` → `plan`, then any optional modes you
+   have enabled, and back to Manual.
 
 4. Ask a read-only question.
 
@@ -235,7 +236,8 @@ About 8 to 10 minutes, on any repo with tests. Use a branch, and start with noth
    What does @README.md say about setup that you didn't mention?
    ```
 
-   Expected: `@` opens path completion as you type; Claude answers using that file.
+   Expected: `@` opens path completion as you type; Claude answers using that file. If the repo
+   has no `README.md`, point at any file it does have.
 
 6. Run a shell command yourself with `!`.
 
@@ -251,8 +253,10 @@ About 8 to 10 minutes, on any repo with tests. Use a branch, and start with noth
    Summarise every file in this repository, one paragraph each.
    ```
 
-   Press Esc after a few seconds. Expected: Claude stops and keeps what it had done so far. Then
-   press Esc twice on the empty prompt to show the rewind menu, and close it again.
+   Press Esc after a few seconds, while Claude is working (if a permission prompt comes up first,
+   answer it, then press Esc once Claude is working again). Expected: Claude stops and keeps what
+   it had done so far. Then press Esc twice on the empty prompt to show the rewind menu, and close
+   it again.
 
 8. Show where to check the account and usage.
 

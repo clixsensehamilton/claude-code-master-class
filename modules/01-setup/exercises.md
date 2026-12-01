@@ -54,15 +54,23 @@ know works.
    git switch -c claude-practice
    ```
 
-3. Find the test command (README, Makefile, package manifest), run it once yourself, and write it
-   down in a note outside the repo, for example `~/claude-course-notes.txt`.
+3. Find the test command (README, Makefile, or a package manifest such as `package.json` or
+   `pyproject.toml`), run it once yourself, and write it down in a note outside the repo, for
+   example `~/claude-course-notes.txt`. If the project needs its dependencies installed before the
+   tests run, do that first and note the install command too.
 
 **Done when:** you have a repo under git, on a new branch, with a test command you have run once,
 written in a scratch file outside the repo (or a note you keep).
 **Stretch:** Time the test run and note it too. If it takes more than a minute or two, find a
 command that runs a single test file, and note that as well.
 **If stuck:** If your repo has no tests, or the tests need services you can't run locally, don't
-fix that now: clone a small open-source project that has tests and use it instead.
+fix that now: clone a small open-source project that has tests into a new folder and use it instead,
+then carry on from step 1.
+
+```bash
+git clone https://github.com/<owner>/<project>.git
+cd <project>
+```
 
 ### Exercise 1.3: First read-only task
 **Goal:** Ask Claude about your repo in default (Manual) mode and see how permission prompts work.
@@ -82,13 +90,15 @@ fix that now: clone a small open-source project that has tests and use it instea
    Explain the structure of this repository and how to run its tests. Don't change any files.
    ```
 
-4. If a permission prompt appears, read what Claude wants to run before you answer.
+4. If a permission prompt appears (for example, Claude wants to list files with a shell command
+   or run your tests), read what Claude wants to run before you answer.
 5. Compare its test command with the one you noted in 1.2.
 
 **Done when:** you can name the mode you were in, and either you answered at least one permission
 prompt or you can explain why none appeared.
 **Stretch:** Ask the same question again in `plan` mode (Shift+Tab) and compare the answers. Then
-type `!git status` and confirm that no files changed.
+type `!git status` and confirm that Claude changed no files. Untracked files left by your own
+test run in 1.2 (such as Python's `__pycache__/`) were there before the session.
 **If stuck:** If the mode never shows Manual, you may have started in auto (v2.1.283+ on an
 eligible model) and missed it in the cycle. Type `/exit` and restart with
 `claude --permission-mode default`. If no prompt appeared, that can be correct: in Manual, reads in
