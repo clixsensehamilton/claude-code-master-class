@@ -7,19 +7,27 @@ FOLDER = re.compile(r"^\d{2}-[a-z0-9]+(-[a-z0-9]+)*$")
 STAMP = re.compile(r"Verified against Claude Code \d+\.\d+\.\d+ on \d{4}-\d{2}-\d{2}")
 HEADING = re.compile(r"^#{2,3}\s+(.+?)\s*$")
 SEE = re.compile(r"<!--\s*see:\s*(.+?)\s*-->")
-FENCE = re.compile(r"^\s*(```|~~~)")
+FENCE = re.compile(r"^\s*(`{3,}|~{3,})")
+TITLE = re.compile(r"<!--\s*_class:\s*title\s*-->")
+EXERCISE = "### Exercise"
 FIELDS = ["Goal:", "Setup:", "Do:", "Done when:", "Stretch:", "If stuck:"]
 REQUIRED = ["README.md", "exercises.md", "slides.md"]
 
 def lines_with_fence_flag(text):
-    """Yield (line, inside_fence); fence delimiter lines count as inside."""
-    inside = False
+    """Yield (line, inside_fence); fence delimiter lines count as inside.
+    A fence closes only on the same marker character, at least as long as the opener.
+    """
+    opener = None
     for line in text.splitlines():
-        if FENCE.match(line):
-            inside = not inside
+        m = FENCE.match(line)
+        if opener is None and m:
+            opener = m.group(1)
+            yield line, True
+        elif opener is not None and m and m.group(1)[0] == opener[0] and len(m.group(1)) >= len(opener):
+            opener = None
             yield line, True
         else:
-            yield line, inside
+            yield line, opener is not None
 
 def headings_of(text):
     return {m.group(1) for line, fenced in lines_with_fence_flag(text)
@@ -38,6 +46,17 @@ def slides_of(text):
         parts = parts[2:]
     return [p for p in parts if p.strip()]
 
+def exercise_blocks(text):
+    """Split on unfenced '### Exercise' lines; text before the first one is dropped."""
+    blocks, cur = [], None
+    for line, fenced in lines_with_fence_flag(text):
+        if not fenced and line.startswith(EXERCISE):
+            cur = [line]
+            blocks.append(cur)
+        elif cur is not None:
+            cur.append(line)
+    return ["\n".join(b) for b in blocks]
+
 def check_module(m):
     errs, name = [], m.name
     if not FOLDER.match(name):
@@ -51,7 +70,7 @@ def check_module(m):
         errs.append(f"{name}: README.md has no version stamp 'Verified against Claude Code x.y.z on YYYY-MM-DD'")
     headings = headings_of(readme)
     for i, s in enumerate(slides_of((m / "slides.md").read_text()), 1):
-        if "_class: title" in s:
+        if TITLE.search(s):
             continue
         see = SEE.search(s)
         if not see:
@@ -59,9 +78,7 @@ def check_module(m):
         elif see.group(1) not in headings:
             errs.append(f"{name}: slide {i} points to missing README heading '{see.group(1)}'")
     ex = (m / "exercises.md").read_text()
-    for block in re.split(r"^(?=### Exercise)", ex, flags=re.M):
-        if not block.startswith("### Exercise"):
-            continue
+    for block in exercise_blocks(ex):
         title = block.splitlines()[0]
         for f in FIELDS:
             if not re.search(rf"^\**{re.escape(f)}", block, re.M):

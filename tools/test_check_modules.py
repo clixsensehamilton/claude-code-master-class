@@ -94,6 +94,24 @@ class CheckModules(unittest.TestCase):
         errs = self.run_check(readme=readme, slides=slides)
         self.assertTrue(any("Fake" in e for e in errs))
 
+    def test_fenced_exercise_heading_does_not_split(self):
+        # A '### Exercise' line inside a code fence is content, not a new block.
+        ex = GOOD_EX.replace("Do: d\n", "Do: d\n```markdown\n### Exercise 9.9: Fake\n```\n")
+        self.assertEqual(self.run_check(ex=ex), [])
+
+    def test_fence_closes_only_on_same_marker(self):
+        # Inside a ``` fence, a ~~~ line is content; the fence stays open.
+        readme = GOOD_README + "```markdown\n~~~\n## Fake\n~~~\n```\n"
+        slides = GOOD_SLIDES.replace("see: Install", "see: Fake")
+        errs = self.run_check(readme=readme, slides=slides)
+        self.assertTrue(any("Fake" in e for e in errs))
+
+    def test_title_exemption_is_exact(self):
+        # '_class: titleless' is not the title class; the slide still needs a note.
+        slides = GOOD_SLIDES.replace("<!-- see: Install -->", "<!-- _class: titleless -->")
+        errs = self.run_check(slides=slides)
+        self.assertTrue(any("slide 2 has no" in e for e in errs))
+
     def test_no_modules_dir(self):
         with tempfile.TemporaryDirectory() as d:
             self.assertEqual(check(Path(d)), [])
