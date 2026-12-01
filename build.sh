@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# Check every module, then render each module's slides.md to dist/ as HTML, PDF and PPTX.
-# Usage: ./build.sh            check + build
+# Check every module, then render each module's slides.md to dist/ as HTML.
+# Usage: ./build.sh            check + build (HTML only)
 #        ./build.sh --check    check only
+#        FORMATS="html pdf pptx" ./build.sh   also render PDF and PPTX
 set -euo pipefail
 cd "$(dirname "$0")"
 case "${1:-}" in
@@ -35,7 +36,7 @@ built=0
 for m in modules/*/; do
   [[ -f "$m/slides.md" ]] || continue
   n=$(basename "$m")
-  for fmt in html pdf pptx; do
+  for fmt in ${FORMATS:-html}; do
     flag=()
     [[ "$fmt" != html ]] && flag=(--"$fmt")
     npx --yes @marp-team/marp-cli@4 --theme-set theme/masterclass.css \
