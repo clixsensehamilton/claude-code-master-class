@@ -1,0 +1,112 @@
+/* @theme masterclass */
+@import 'default';
+
+/* Claude Code Master Class: restrained, high-contrast, offline (system fonts only). */
+
+section {
+  --ink: #1c1d21;
+  --muted: #5a5d66;
+  --paper: #fbfaf7;
+  --accent: #b4532a;
+  --code-bg: #f1efe9;
+  --rule: #d9d5cc;
+
+  background: var(--paper);
+  color: var(--ink);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 30px;
+  line-height: 1.45;
+  padding: 64px 80px;
+}
+
+h1, h2, h3 {
+  color: var(--ink);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+h1 { font-size: 1.8em; }
+h2 {
+  font-size: 1.4em;
+  border-bottom: 3px solid var(--accent);
+  padding-bottom: 0.2em;
+  margin-bottom: 0.6em;
+}
+h3 { font-size: 1.1em; color: var(--muted); }
+
+a { color: var(--accent); }
+strong { color: var(--ink); }
+
+/* Code: legible from the back of a room (>= 22px). */
+code, pre, .prompt {
+  font-family: ui-monospace, "Cascadia Mono", "DejaVu Sans Mono", Menlo, Consolas, monospace;
+}
+code {
+  font-size: 0.85em;
+  background: var(--code-bg);
+  color: var(--ink);
+  padding: 0.1em 0.3em;
+  border-radius: 4px;
+}
+pre {
+  font-size: 24px;
+  line-height: 1.4;
+  background: var(--code-bg);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  padding: 0.8em 1em;
+}
+pre code {
+  font-size: inherit;
+  background: none;
+  padding: 0;
+}
+
+/* Title slide: centred, larger heading. */
+section.title {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+}
+section.title h1 {
+  font-size: 2.4em;
+  border: none;
+  margin-bottom: 0.3em;
+}
+section.title p { color: var(--muted); font-size: 1.1em; }
+
+/* "Type this" box for prompts the learner enters verbatim. */
+.prompt {
+  position: relative;
+  margin: 1.2em 0 0.8em;
+  padding: 1em 1.1em 0.8em;
+  border: 2px solid var(--accent);
+  border-radius: 6px;
+  background: #fff;
+  font-size: 24px;
+}
+.prompt::before {
+  content: "Type this";
+  position: absolute;
+  top: -0.8em;
+  left: 0.9em;
+  padding: 0 0.4em;
+  background: var(--paper);
+  color: var(--accent);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.prompt pre {
+  margin: 0;
+  border: none;
+  background: none;
+  padding: 0;
+}
+
+/* Page number */
+section::after { color: var(--muted); font-size: 18px; }
