@@ -5,6 +5,7 @@ paginate: true
 ---
 
 <!--
+Delete this comment when filling the template.
 Slides are separated by a line containing only ---.
 Every slide except the title slide needs a see: note, and its text must exactly match
 a ## or ### heading in this module's README.md (e.g. see: Demo script).
