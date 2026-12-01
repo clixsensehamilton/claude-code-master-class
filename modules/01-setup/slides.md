@@ -27,12 +27,13 @@ Claude Code Master Class
 <!-- see: Install and sign in -->
 
 ```bash
-curl -fsSL https://claude.ai/install.sh | bash
+curl -fsSL https://claude.ai/install.sh | bash   # macOS, Linux, WSL
+irm https://claude.ai/install.ps1 | iex          # Windows PowerShell
 claude --version    # <version> (Claude Code)
 claude doctor       # diagnostics, no session
 ```
 
-Native installer recommended. Windows: `irm https://claude.ai/install.ps1 | iex`
+Native installer recommended.
 
 ---
 
@@ -154,7 +155,7 @@ Watch for: `@` completes the path; `!` output lands in the session
 - `claude -c`: most recent conversation in this directory
 - `claude -r`: pick from a list, or by ID or name
 - `/rename` a session so you can find it
-- `claude -p "query"`: one shot, no session (Module 7)
+- `claude -p "query"`: runs one query and exits (Module 7)
 
 ---
 
