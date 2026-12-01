@@ -1,4 +1,9 @@
-/* @theme masterclass */
+/*
+ * @theme masterclass
+ * @auto-scaling fittingHeader,math
+ */
+/* Auto-scaling omits "code" on purpose: Marp would shrink long code blocks below the
+   24px set below. Long lines wrap instead (see pre). */
 @import 'default';
 
 /* Claude Code Master Class: restrained, high-contrast, offline (system fonts only). */
@@ -55,8 +60,11 @@ pre {
   border: 1px solid var(--rule);
   border-radius: 6px;
   padding: 0.8em 1em;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 pre code {
+  white-space: inherit;
   font-size: inherit;
   background: none;
   padding: 0;

@@ -1,6 +1,6 @@
 # Module N exercises
 
-### Exercise N.M: <title>
+### Exercise N.M: [Title]
 **Goal:** <!-- one sentence: what the learner will have done -->
 **Setup:** <!-- what to have open, e.g. any repo with at least one test -->
 **Do:**

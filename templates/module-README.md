@@ -1,4 +1,4 @@
-# Module N: <Title>
+# Module N: [Title]
 
 Verified against Claude Code x.y.z on YYYY-MM-DD
 

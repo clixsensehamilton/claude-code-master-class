@@ -4,9 +4,15 @@ theme: masterclass
 paginate: true
 ---
 
+<!--
+Slides are separated by a line containing only ---.
+Every slide except the title slide needs a see: note, and its text must exactly match
+a ## or ### heading in this module's README.md (e.g. see: Demo script).
+-->
+
 <!-- _class: title -->
 
-# Module N: Title
+# Module N: [Title]
 
 Claude Code Master Class
 
