@@ -8,26 +8,34 @@ STAMP = re.compile(r"Verified against Claude Code \d+\.\d+\.\d+ on \d{4}-\d{2}-\
 HEADING = re.compile(r"^#{2,3}\s+(.+?)\s*$")
 SEE = re.compile(r"<!--\s*see:\s*(.+?)\s*-->")
 FENCE = re.compile(r"^\s*(`{3,}|~{3,})")
+FENCE_CLOSE = re.compile(r"\s*(`{3,}|~{3,})\s*")
 TITLE = re.compile(r"<!--\s*_class:\s*title\s*-->")
 EXERCISE = "### Exercise"
 FIELDS = ["Goal:", "Setup:", "Do:", "Done when:", "Stretch:", "If stuck:"]
 REQUIRED = ["README.md", "exercises.md", "slides.md"]
 
-def lines_with_fence_flag(text):
-    """Yield (line, inside_fence); fence delimiter lines count as inside.
-    A fence closes only on the same marker character, at least as long as the opener.
+def fence_scan(text):
+    """Return ([(line, inside_fence)], unclosed_line); fence delimiter lines count as inside.
+    A fence closes only on a bare run of the same marker character (no info string),
+    at least as long as the opener. unclosed_line is the 1-based line of a fence never
+    closed, else None.
     """
-    opener = None
-    for line in text.splitlines():
-        m = FENCE.match(line)
-        if opener is None and m:
-            opener = m.group(1)
-            yield line, True
-        elif opener is not None and m and m.group(1)[0] == opener[0] and len(m.group(1)) >= len(opener):
-            opener = None
-            yield line, True
+    pairs, opener, opened_at = [], None, None
+    for n, line in enumerate(text.splitlines(), 1):
+        if opener is None:
+            m = FENCE.match(line)
+            if m:
+                opener, opened_at = m.group(1), n
+            pairs.append((line, opener is not None))
         else:
-            yield line, opener is not None
+            m = FENCE_CLOSE.fullmatch(line)
+            if m and m.group(1)[0] == opener[0] and len(m.group(1)) >= len(opener):
+                opener = None
+            pairs.append((line, True))
+    return pairs, (opened_at if opener is not None else None)
+
+def lines_with_fence_flag(text):
+    return fence_scan(text)[0]
 
 def headings_of(text):
     return {m.group(1) for line, fenced in lines_with_fence_flag(text)
@@ -65,19 +73,24 @@ def check_module(m):
     errs += [f"{name}: missing {f}" for f in missing]
     if missing:
         return errs
-    readme = (m / "README.md").read_text()
+    texts = {f: (m / f).read_text() for f in REQUIRED}
+    for f, body in texts.items():
+        unclosed = fence_scan(body)[1]
+        if unclosed:
+            errs.append(f"{name}: {f}: code fence opened at line {unclosed} is never closed")
+    readme = texts["README.md"]
     if not STAMP.search(readme):
         errs.append(f"{name}: README.md has no version stamp 'Verified against Claude Code x.y.z on YYYY-MM-DD'")
     headings = headings_of(readme)
-    for i, s in enumerate(slides_of((m / "slides.md").read_text()), 1):
+    for i, s in enumerate(slides_of(texts["slides.md"]), 1):
         if TITLE.search(s):
             continue
         see = SEE.search(s)
         if not see:
             errs.append(f"{name}: slide {i} has no '<!-- see: <README heading> -->' note")
         elif see.group(1) not in headings:
-            errs.append(f"{name}: slide {i} points to missing README heading '{see.group(1)}'")
-    ex = (m / "exercises.md").read_text()
+            errs.append(f"{name}: slide {i} points to missing README heading '{see.group(1)}' (must match a ## or ### heading exactly)")
+    ex = texts["exercises.md"]
     for block in exercise_blocks(ex):
         title = block.splitlines()[0]
         for f in FIELDS:

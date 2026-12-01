@@ -112,6 +112,27 @@ class CheckModules(unittest.TestCase):
         errs = self.run_check(slides=slides)
         self.assertTrue(any("slide 2 has no" in e for e in errs))
 
+    def test_unclosed_fence_reported(self):
+        readme = GOOD_README.replace("## Install", "```bash\necho hi\n## Install")
+        errs = self.run_check(readme=readme)
+        self.assertTrue(any("README.md: code fence opened at line 3 is never closed" in e for e in errs), errs)
+
+    def test_unclosed_fence_in_slides_and_exercises(self):
+        errs = self.run_check(slides=GOOD_SLIDES + "```\n", ex=GOOD_EX + "~~~\n")
+        self.assertTrue(any("slides.md: code fence opened at line" in e for e in errs), errs)
+        self.assertTrue(any("exercises.md: code fence opened at line" in e for e in errs), errs)
+
+    def test_info_string_line_does_not_close_fence(self):
+        # Inside a ``` fence, a "```bash" line is content: closers carry no info string.
+        readme = GOOD_README + "```\n```bash\n## Fake\n```\n"
+        slides = GOOD_SLIDES.replace("see: Install", "see: Fake")
+        errs = self.run_check(readme=readme, slides=slides)
+        self.assertTrue(any("missing README heading 'Fake'" in e for e in errs), errs)
+
+    def test_missing_heading_message_explains_exact_match(self):
+        errs = self.run_check(slides=GOOD_SLIDES.replace("see: Install", "see: Uninstall"))
+        self.assertTrue(any("must match a ## or ### heading exactly" in e for e in errs), errs)
+
     def test_no_modules_dir(self):
         with tempfile.TemporaryDirectory() as d:
             self.assertEqual(check(Path(d)), [])
