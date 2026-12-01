@@ -24,15 +24,18 @@ Ultra, Team, Enterprise or Console account.
    claude doctor
    ```
 
-3. Run `claude`, sign in through the browser (press `c` to copy the URL if it doesn't open), press
-   Enter when the terminal shows `Login successful`, then type `/exit`.
+3. From a folder of your own (not your home directory), run `claude`. Sign in through the browser
+   (press `c` to copy the URL if it doesn't open) and press Enter when the terminal shows
+   `Login successful`. If the workspace trust dialog appears, read it before you accept (see
+   "Workspace trust" in the README). Then type `/exit`.
 
 **Done when:** `claude --version` prints a version followed by `(Claude Code)`, and `claude doctor`
 runs.
 **Stretch:** Run `claude auth status` to see how you are signed in, and find out whether your
 install updates itself (native installs do; package-manager installs don't by default).
-**If stuck:** If sign-in fails and you have an `ANTHROPIC_API_KEY` set, the key is taking precedence
-over your subscription. Run `unset ANTHROPIC_API_KEY`, start `claude` again and check `/status`. If
+**If stuck:** If sign-in fails and `ANTHROPIC_API_KEY` is set, check that first: once approved, the
+key takes precedence over your subscription, and that can cause failures. If you meant to use your
+subscription, run `unset ANTHROPIC_API_KEY`, start `claude` again and check `/status`. If
 you are on the free claude.ai plan, it has no Claude Code access; you need one of the plans above.
 
 ### Exercise 1.2: Pick a practice repo
@@ -94,13 +97,15 @@ cd <project>
    or run your tests), read what Claude wants to run before you answer.
 5. Compare its test command with the one you noted in 1.2.
 
-**Done when:** you can name the mode you were in, and either you answered at least one permission
-prompt or you can explain why none appeared.
+**Done when:** the mode indicator showed Manual when you asked, Claude's answer names a test command
+you can compare with your note from 1.2, and either you answered at least one permission prompt or,
+if none appeared, you can point to the reason (Claude only read files, which Manual allows, or a
+trusted project's allow rules permitted the rest).
 **Stretch:** Ask the same question again in `plan` mode (Shift+Tab) and compare the answers. Then
 type `!git status` and confirm that Claude changed no files. Untracked files left by your own
 test run in 1.2 (such as Python's `__pycache__/`) were there before the session.
-**If stuck:** If the mode never shows Manual, you may have started in auto (v2.1.283+ on an
-eligible model) and missed it in the cycle. Type `/exit` and restart with
+**If stuck:** If the mode never shows Manual, you may have started in auto (v2.1.283+, when your
+model and provider are eligible) and missed it in the cycle. Type `/exit` and restart with
 `claude --permission-mode default`. If no prompt appeared, that can be correct: in Manual, reads in
 your working directories run without asking, and a trusted project's own allow rules can permit
 more.
@@ -122,8 +127,8 @@ more.
    Which of the folders you described would you read first to understand the tests, and why?
    ```
 
-**Done when:** the previous conversation is shown, and Claude answers a follow-up that depends on
-it.
+**Done when:** Claude answers the follow-up from the earlier conversation (it names folders it
+described in 1.3), which shows `claude -c` resumed it.
 **Stretch:** Name the session with `/rename`, exit, then run `claude -r` and pick it from the list
 by name.
 **If stuck:** `claude -c` resumes the most recent conversation in the current directory, and skips

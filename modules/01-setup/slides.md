@@ -12,7 +12,7 @@ Claude Code Master Class
 
 ---
 
-## An agent, not autocomplete
+## What Claude Code does
 
 <!-- see: What Claude Code is -->
 
@@ -42,7 +42,7 @@ Native installer recommended. Windows: `irm https://claude.ai/install.ps1 | iex`
 
 - Pro, Max, Ultra, Team, Enterprise or Console. Not the free plan
 - First `claude` opens the browser; press Enter at `Login successful`
-- `ANTHROPIC_API_KEY` set? It wins over your subscription: `unset` it, check `/status`
+- `ANTHROPIC_API_KEY` set? It wins over your subscription once approved: `unset` it, check `/status`
 
 ---
 
@@ -84,7 +84,7 @@ Native installer recommended. Windows: `irm https://claude.ai/install.ps1 | iex`
 
 <!-- see: Permission modes -->
 
-- v2.1.283+: may start in **auto** on eligible models. Read the indicator
+- v2.1.283+: may start in **auto** if model and provider are eligible. Read the indicator
 - **Shift+Tab**: default → acceptEdits → plan → optional modes
 - `claude --permission-mode default` to start in Manual
 - Never bypass on your own machine

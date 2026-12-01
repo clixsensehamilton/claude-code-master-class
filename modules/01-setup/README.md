@@ -19,9 +19,8 @@ session. Every later module builds on this.
 ### What Claude Code is
 
 Claude Code is an agent that works in your terminal. You give it a task in plain language, and it
-reads files, runs commands and edits code in your project to get that task done. It is not
-autocomplete: it does not suggest the next line while you type, it takes a goal and works through
-the steps, asking you before it does anything your permission mode doesn't already allow.
+reads files, runs commands and edits code in your project to get that task done. It works through
+the steps itself, asking you before it does anything your permission mode doesn't already allow.
 
 The terminal is where this course starts, but the same agent also runs in:
 
@@ -112,11 +111,13 @@ back on every launch. Start from your project folder instead. No trust dialog ap
 
 ### Permission modes
 
-The permission mode decides what Claude may do without asking you first.
+The permission mode decides what Claude may do without asking you first. When Claude wants to do
+something your mode doesn't allow, such as run a shell command in Manual, it asks you first: that
+question is a **permission prompt**. Read the prompt, then answer it.
 
 | Mode | Runs without asking | Use it when |
 |------|---------------------|-------------|
-| `default` (shown as Manual) | Reads in your working directories. Everything else asks | Learning, unfamiliar repos, anything you want to watch step by step |
+| `default` (shown as Manual; alias `manual`) | Reads in your working directories. Everything else asks | Learning, unfamiliar repos, anything you want to watch step by step |
 | `acceptEdits` | Reads, file edits, and `mkdir`, `touch`, `mv`, `cp` | You trust the task and will review the diff afterwards |
 | `plan` | Read-only exploration; nothing is changed | You want a plan before any change |
 | `auto` | A background classifier reviews actions instead of you | Longer tasks where you don't want to answer every prompt |
@@ -158,7 +159,7 @@ time:
 | `!` at the start | Runs a shell command and adds its output to the session |
 | `/` | Opens the menu of commands and skills |
 | `\` + Enter or Ctrl+J | New line without sending (works in any terminal) |
-| Ctrl+V | Pastes an image as an `[Image #N]` chip (Cmd+V in iTerm2, Alt+V on Windows/WSL) |
+| Ctrl+V, Cmd+V (iTerm2) or Alt+V (Windows/WSL) | Pastes an image as an `[Image #N]` chip |
 | Ctrl+C | Interrupts; when idle, clears the prompt, and a second press exits |
 
 Shift+Enter also makes a new line in some terminals, and Option+Enter does on macOS when Option is
@@ -213,7 +214,7 @@ About 8 to 10 minutes, on any repo with tests. Use a branch, and start with noth
 
    Expected: if this folder hasn't been trusted yet, the workspace trust dialog appears. Point out
    the list of project settings it would turn on, then accept. Explain the flag: without it, v2.1.283+
-   on an eligible model starts in auto.
+   starts in auto when the model and provider are eligible.
 
 3. Point at the mode indicator: it shows Manual. Press Shift+Tab to cycle through the modes, saying
    each mode name out loud as it passes, until it shows Manual again.
@@ -284,8 +285,8 @@ About 8 to 10 minutes, on any repo with tests. Use a branch, and start with noth
 
 ## Common mistakes
 
-- **`ANTHROPIC_API_KEY` is set and sign-in misbehaves.** The key takes precedence over your
-  subscription once approved. Run `unset ANTHROPIC_API_KEY`, restart, and check `/status`.
+- **`ANTHROPIC_API_KEY` is set and sign-in misbehaves.** Once approved, the key takes precedence
+  over your subscription, and that can cause failures. Run `unset ANTHROPIC_API_KEY`, restart, and check `/status`.
 - **Signing in with a free claude.ai account.** The free plan has no Claude Code access. Use a Pro,
   Max, Ultra, Team, Enterprise or Console account.
 - **Running `sudo npm install -g`.** Don't use `sudo`. Prefer the native installer; if you use npm,
@@ -311,8 +312,8 @@ About 8 to 10 minutes, on any repo with tests. Use a branch, and start with noth
 <details><summary>Answers</summary>
 
 1. `claude doctor`. (`claude --version` only prints the version.)
-2. The API key takes precedence over the subscription once approved. Run `unset ANTHROPIC_API_KEY`,
-   restart Claude, and check `/status`.
+2. Once approved, the API key takes precedence over the subscription, and that can cause failures.
+   Run `unset ANTHROPIC_API_KEY`, restart Claude, and check `/status`.
 3. Reads in your working directories run freely. Anything else, such as edits or shell commands,
    asks first.
 4. Esc interrupts and keeps the work done so far. Esc Esc on an empty prompt opens the rewind menu.
