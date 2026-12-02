@@ -118,3 +118,12 @@ section.title p { color: var(--muted); font-size: 1.1em; }
 
 /* Page number */
 section::after { color: var(--muted); font-size: 18px; }
+
+/* Tables (timeline slides, Module 0). */
+table { border-collapse: collapse; font-size: 24px; margin-top: 0.4em; }
+th, td { border-bottom: 1px solid var(--rule); padding: 0.35em 0.8em; text-align: left; }
+th { color: var(--muted); font-weight: 600; background: none; }
+tr:nth-child(2n) { background: none; }
+td:first-child strong { color: var(--accent); }
+section.timeline { padding-top: 48px; }
+section.timeline table { font-size: 22px; }

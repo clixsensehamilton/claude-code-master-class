@@ -14,6 +14,7 @@ you run them on a repo of your choice.
 
 | # | Module | Status |
 |---|--------|--------|
+| 0 | Terms and a short history (optional primer) | done |
 | 1 | Setup and first session | planned |
 | 2 | Talking to an agent | planned |
 | 3 | CLAUDE.md and memory | planned |
@@ -37,7 +38,7 @@ you run them on a repo of your choice.
 1. Clone this repo.
 2. Pick a practice repo: one under git, with tests, small enough to read. Module 1 explains how
    to choose one.
-3. Start at Module 1 in `modules/` and work through each module's `README.md`, then its
+3. New to AI? Skim Module 0 (terms and history) first. Then start at Module 1 in `modules/` and work through each module's `README.md`, then its
    `exercises.md`.
 
 ## Using it as a presenter
